@@ -16,12 +16,22 @@ function proxyUrl(path) {
 export const options = {
   // Scenario-based config (no CLI --scenario flag exists)
   scenarios: {
-    rate: {
+    // Steady/production-safe load: 200 iters/sec (800 req/sec) over 5000s ≈ 1M requests
+    steady: {
       executor: 'constant-arrival-rate',
-      // Change these safely after a smaller test run
-      rate: 1000,        // iterations per timeUnit
+      rate: 200,         // iterations per second (800 req/sec, 4 requests per iteration)
       timeUnit: '1s',    // per-second arrival rate
-      duration: '1000s', // total test duration
+      duration: '5000s', // 5000s ≈ 83 min for ~1M requests (200 iters/sec * 5000s = 1M)
+      preAllocatedVUs: 75,
+      maxVUs: 300,
+    },
+    
+    // Stress test (spike): for comparison/breaking point testing
+    spike: {
+      executor: 'constant-arrival-rate',
+      rate: 1000,        // iterations per second
+      timeUnit: '1s',
+      duration: '60s',   // short burst to see where it breaks
       preAllocatedVUs: 200,
       maxVUs: 800,
     },
