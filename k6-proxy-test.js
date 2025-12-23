@@ -14,14 +14,22 @@ function proxyUrl(path) {
 }
 
 export const options = {
-  // Start small to test proxy behavior
-  iterations: 100,
-  vus: 10,
-  
-  // Relaxed thresholds for testing
+  // Scenario-based config (no CLI --scenario flag exists)
+  scenarios: {
+    rate: {
+      executor: 'constant-arrival-rate',
+      // Change these safely after a smaller test run
+      rate: 1000,        // iterations per timeUnit
+      timeUnit: '1s',    // per-second arrival rate
+      duration: '1000s', // total test duration
+      preAllocatedVUs: 200,
+      maxVUs: 800,
+    },
+  },
+
+  // Thresholds per resource
   thresholds: {
     http_req_failed: ['rate<0.05'], // Less than 5% errors (more lenient)
-    // Per-resource thresholds: give wasm more time (20s p95), keep others at 10s p95
     'http_req_duration{resource:wasm}': ['p(95)<20000'],
     'http_req_duration{resource:html}': ['p(95)<10000'],
     'http_req_duration{resource:js}': ['p(95)<10000'],
